@@ -1,0 +1,6 @@
+#BlueJ class context
+comment0.target=GestionEnviosException
+comment0.text=\r\n\ Excepci\u00F3n\ base\ del\ sistema\ de\ gesti\u00F3n\ de\ env\u00EDos.\r\n
+comment1.params=mensaje
+comment1.target=GestionEnviosException(java.lang.String)
+numComments=2

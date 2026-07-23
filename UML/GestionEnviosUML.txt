@@ -1,0 +1,128 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+interface OperacionStock{
+    +reducirStock(cantidad:int)
+    +reponerStock(cantidad:int)
+    +verificarStockCritico():boolean
+}
+
+abstract class Producto{
+    -codigo:String
+    -descripcion:String
+    -precio:double
+
+    +Producto(codigo,descripcion,precio)
+
+    +getCodigo():String
+    +getDescripcion():String
+    +getPrecio():double
+
+    +getTipo():String
+}
+
+class Informatica{
+    -mesesGarantia:int
+}
+
+class LineaBlanca{
+    -clasificacionEnergetica:String
+}
+
+Producto <|-- Informatica
+Producto <|-- LineaBlanca
+
+class ItemInventario{
+    -producto:Producto
+    -stock:int
+    -stockMinimo:int
+
+    +ItemInventario(...)
+
+    +reducirStock(cantidad)
+    +reponerStock(cantidad)
+    +verificarStockCritico()
+    +getProducto()
+    +getStock()
+}
+
+OperacionStock <|.. ItemInventario
+
+enum Region{
+REGION1
+REGION2
+REGION3
+REGION4
+}
+
+class Deposito{
+    -codigo:String
+    -nombre:String
+    -region:Region
+    -inventario:ArrayList<ItemInventario>
+
+    +agregarProducto(...)
+    +buscarProducto(...)
+    +reducirStock(...)
+    +reponerStock(...)
+    +mostrarProductos()
+}
+
+class GestionDepositos{
+    -depositos:ArrayList<Deposito>
+
+    +agregarDeposito(...)
+    +buscarDeposito(...)
+    +buscarPorRegion(...)
+}
+
+class Envio{
+    -codigo:String
+    -producto:Producto
+    -depositoOrigen:Deposito
+    -cantidad:int
+    -fecha:LocalDate
+    -estado:EstadoEnvio
+
+    +enviar()
+    +cancelar()
+}
+
+enum EstadoEnvio{
+PENDIENTE
+ENVIADO
+CANCELADO
+}
+
+class GestionEnvios{
+    -envios:ArrayList<Envio>
+
+    +registrarEnvio(...)
+    +procesarEnvio(...)
+    +cancelarEnvio(...)
+}
+
+class EnvioException
+class ProductoNoEncontradoException
+class DepositoInexistenteException
+class EnvioDuplicadoException
+
+EnvioException <|-- ProductoNoEncontradoException
+EnvioException <|-- DepositoInexistenteException
+EnvioException <|-- EnvioDuplicadoException
+
+Deposito "1" *-- "*" ItemInventario
+GestionDepositos "1" *-- "*" Deposito
+GestionEnvios "1" *-- "*" Envio
+
+Envio --> Producto
+Envio --> Deposito
+Envio --> EstadoEnvio
+Deposito --> Region
+ItemInventario --> Producto
+Deposito ..> ProductoNoEncontradoException
+GestionDepositos ..> DepositoInexistenteException
+GestionEnvios ..> EnvioDuplicadoException
+
+@enduml

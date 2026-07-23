@@ -1,0 +1,949 @@
+/**
+ * Estados posibles de un envío.
+ */
+public enum EstadoEnvio {
+
+    PENDIENTE,
+    ENVIADO,
+    CANCELADO
+
+}
+
+
+/**
+ * Regiones geográficas donde la empresa posee depósitos.
+ */
+public enum Region {
+
+    REGION1,
+    REGION2,
+    REGION3,
+    REGION4
+
+}
+
+
+/**
+ * Excepción base del sistema de gestión de envíos.
+ */
+public class GestionEnviosException extends Exception {
+
+    public GestionEnviosException(String mensaje) {
+        super(mensaje);
+    }
+
+}
+
+
+/**
+ * La transición de estados no es válida.
+ */
+public class EstadoEnvioInvalidoException
+        extends GestionEnviosException {
+
+    public EstadoEnvioInvalidoException() {
+
+        super("La operación no puede realizarse debido al estado actual del envío.");
+
+    }
+
+}
+
+/**
+ * Se produce cuando un producto no existe.
+ */
+public class ProductoNoEncontradoException
+        extends GestionEnviosException {
+
+    public ProductoNoEncontradoException(String codigo) {
+
+        super("No existe el producto: " + codigo);
+
+    }
+
+}
+
+/**
+ * El envío ya existe.
+ */
+public class EnvioDuplicadoException
+        extends GestionEnviosException {
+
+    public EnvioDuplicadoException(String codigo) {
+
+        super("Ya existe un envío con código: "
+                + codigo);
+
+    }
+
+}
+
+/**
+ * Representa un producto comercializado por la empresa.
+ *
+ * La clase es abstracta ya que solamente pueden instanciarse
+ * productos concretos.
+ */
+public abstract class Producto {
+
+    private String codigo;
+    private String descripcion;
+    private double precio;
+
+    /**
+     * Constructor.
+     *
+     * @param codigo Código único del producto.
+     * @param descripcion Descripción.
+     * @param precio Precio de venta.
+     */
+    public Producto(String codigo, String descripcion, double precio) {
+        // Implementar TODO
+        setCodigo(codigo);
+        setDescripcion(descripcion);
+        setPrecio(precio);
+    }
+
+     /**
+     * Set Codigo
+     *
+     * @param codigo Código único del producto.
+     */
+    private void setCodigo(String codigo) {
+        // Implementar TODO
+        if (codigo == null || codigo.isBlank()) { 
+            throw new IllegalArgumentException("El Codigo no puede ser nulo o vacio");
+        }
+        
+        this.codigo = codigo.trim();
+    }
+
+  /**
+     * Set Descripcion.
+     *
+     * @param descripcion Descripción.
+     */
+    private void setDescripcion(String descripcion) {
+        // Implementar TODO
+        if (descripcion == null || descripcion.isBlank()) { 
+            throw new IllegalArgumentException("La Descripcion no puede ser nula o vacia");
+        }
+
+        this.descripcion = descripcion.trim();
+    }
+  /**
+     * Set Precio.
+     *
+     * @param precio Precio de venta.
+     */
+    private void setPrecio(double precio) {
+        // Implementar TODO
+        if (precio <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor que cero.");
+        }
+
+        this.precio = precio;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public double getPrecio() {
+        return precio;
+    }
+
+    /**
+     * Devuelve el tipo concreto de producto.
+     *
+     * @return Tipo del producto.
+     */
+    public abstract String getTipo();
+
+    @Override
+    public String toString() {
+
+        return codigo + " - " + descripcion;
+    }
+
+}
+
+
+/**
+ * Representa un producto de informática.
+ */
+public class Informatica extends Producto {
+
+    private int mesesGarantia;
+
+    /**
+     * Constructor.
+     *
+     * @param codigo Código único del producto.
+     * @param descripcion Descripción.
+     * @param precio Precio de venta.
+     * @param mesesGarantia Meses de garantia
+     */
+    public Informatica(String codigo, String descripcion, double precio, int mesesGarantia) {
+        // Implementar TODO
+        super(codigo, descripcion, precio);
+
+        if (mesesGarantia < 12 || mesesGarantia > 36) {
+            throw new IllegalArgumentException("Garantia no valida.");
+        }
+
+        this.mesesGarantia = mesesGarantia;
+    }
+
+    /**
+     * Constructor. 
+     * Meses Garantía se asume por defecto 12
+     *
+     * @param codigo Código único del producto.
+     * @param descripcion Descripción.
+     * @param precio Precio de venta.
+     * 
+     */
+    public Informatica(String codigo, String descripcion, double precio) {
+        // Implementar TODO
+        super(codigo, descripcion, precio);
+        this.mesesGarantia = 12;
+    }
+
+
+/**
+     * Retorna los meses de garantía del producto.
+     *
+     */
+    public int getMesesGarantia() {
+        // Implementar TODO
+        return mesesGarantia;
+    }
+
+    @Override
+    public String getTipo() {
+        return "Informatica";
+    }
+
+}
+
+
+/**
+ * Define las operaciones básicas que puede realizar un elemento
+ * que administra stock.
+ *
+ * @author Ingeniería en Computación
+ */
+public interface OperacionStock {
+
+    /**
+     * Reduce el stock disponible.
+     *
+     * @param cantidad Cantidad a descontar.
+     */
+    void reducirStock(int cantidad);
+
+    /**
+     * Incrementa el stock disponible.
+     *
+     * @param cantidad Cantidad a agregar.
+     */
+    void reponerStock(int cantidad);
+
+    /**
+     * Determina si el stock se encuentra por debajo del mínimo.
+     *
+     * @return true si el stock es crítico.
+     */
+    boolean verificarStockCritico();
+}
+
+
+
+/**
+ * Representa el stock de un producto dentro de un depósito.
+ */
+public class ItemInventario implements OperacionStock {
+
+    private Producto producto;
+    private int stock;
+    private int stockMinimo;
+
+    /**
+     * Constructor.
+     *
+     * @param producto Producto asociado.
+     * @param stock Stock inicial.
+     * @param stockMinimo Stock mínimo.
+     */
+    public ItemInventario(Producto producto, int stock, int stockMinimo) {
+        // Implementar todo
+        if (producto==null) {
+            throw new IllegalArgumentException("Producto nulo");
+        }
+
+        if (stock < 0) {
+            throw new IllegalArgumentException("Stock inválido.");
+        }
+
+        if (stockMinimo < 0) {
+            throw new IllegalArgumentException("Stock mínimo inválido.");
+        }
+
+        this.producto = producto;
+        this.stock = stock;
+        this.stockMinimo = stockMinimo;
+    }
+
+    public Producto getProducto() {
+        return producto;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public int getStockMinimo() {
+        return stockMinimo;
+    }
+
+
+    @Override
+    /**
+     * Reduce Stock de ítem de producto. 
+     * 
+     * @param cantidad Cantidad de unidades de producto.
+     * 
+     */
+    public void reducirStock(int cantidad){
+    // Implementar TODO
+    if(cantidad<=0){
+
+        throw new IllegalArgumentException("Cantidad invalida.");
+    }
+
+    if(cantidad>stock){
+
+        //throw new StockInsuficienteException(producto.getCodigo());
+        throw new IllegalArgumentException("Cantidad mayor que Stock.");
+    }
+
+    stock-=cantidad;
+}
+
+    @Override
+    /**
+     * Repone Stock de ítem de producto. 
+     * 
+     * @param cantidad Cantidad de unidades de producto.
+     * 
+     */
+    public void reponerStock(int cantidad) {
+        // Implementar TODO
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("Cantidad invalida.");
+        }
+
+        stock += cantidad;
+    }
+
+    @Override
+    /**
+     * Verifica si el Stock está por debajo del Stock mínimo de producto. 
+     * 
+     * @param cantidad Cantidad de unidades de producto.
+     * @return True o False
+     */
+    public boolean verificarStockCritico() {
+        // Implementar TODO
+        return stock <= stockMinimo;
+    }
+
+    @Override
+    public String toString() {
+
+        return producto.getDescripcion() + " (" + stock + ")";
+    }
+    
+}
+
+/**
+ * Representa un depósito de productos.
+ *
+ * Cada depósito administra su propio inventario.
+ */
+public class Deposito {
+
+    private String codigo;
+    private String nombre;
+    private Region region;
+
+    private ArrayList<ItemInventario> inventario;
+
+    /**
+     * Constructor.
+     *
+     * @param codigo Código del depósito.
+     * @param nombre Nombre.
+     * @param region Región.
+     */
+    public Deposito(String codigo,
+                    String nombre,
+                    Region region) {
+
+        setCodigo(codigo);
+        setNombre(nombre);
+
+        if (region == null){
+            throw new IllegalArgumentException("Región no puede ser nula.");
+        }
+                
+        this.region = region;
+        inventario = new ArrayList<ItemInventario>();
+    }
+    /**
+     * Inicializa código.
+     *
+     * @param codigo Código único del depósito.
+     
+     */
+    private void setCodigo(String codigo) {
+        // Implementar TODO
+        if (codigo==null || codigo.isBlank()){
+            throw new IllegalArgumentException("Código nulo o vacío");
+       };
+
+        this.codigo = codigo.trim();
+    }
+    /**
+     * Inicializa atributo nombre.
+     *
+     * @param nombre del depósito.
+     */
+    private void setNombre(String nombre) {
+        // Implementar TODO
+        if (nombre==null || nombre.isBlank()){
+            throw new IllegalArgumentException("Nombre nulo o vacío");
+        };
+
+        this.nombre = nombre.trim();
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public Region getRegion() {
+        return region;
+    }
+
+    /**
+     * Devuelve una vista no modificable del inventario.
+     */
+    public List<ItemInventario> getInventario() {
+
+        return inventario;
+    }
+
+    /**
+     * Agrega un producto al inventario.
+     * @param item ítem del enventario de producto
+     * @return true si fue agregado.
+     */
+    public boolean agregarProducto(ItemInventario item) {
+        // Implementar TODO
+        if (item == null){
+            throw new IllegalArgumentException("Item nulo");
+        }
+
+        if (inventario.contains(item)) {
+            return false;
+        }
+
+        return inventario.add(item);
+    }
+
+    /**
+     * Busca un producto por código.
+     *
+     * @param codigo Código buscado.
+     * @return Item encontrado o null.
+     */
+    public ItemInventario buscarProducto(String codigo) throws ProductoNoEncontradoException{
+
+        if (codigo==null){
+            throw new IllegalArgumentException("Código nulo");
+        };
+
+        for (ItemInventario item : inventario) {
+
+            if (item.getProducto().getCodigo().equalsIgnoreCase(codigo)) {
+                return item;
+            }
+        }
+    
+        throw new ProductoNoEncontradoException(codigo);
+    }
+
+    /**
+     * Elimina un producto del inventario.
+     */
+    public boolean eliminarProducto(String codigo) {
+        try {
+            ItemInventario item = buscarProducto(codigo);
+
+            if (item == null) {
+            return false;
+            }
+
+            return inventario.remove(item);
+        }catch (Exception e) {
+            throw new IllegalArgumentException("Error");
+    }
+        
+    }
+
+    /**
+     * Reduce el stock de un producto.
+     * @param codigo Codigo de producto
+     * @param cantidad Cantidad de unidades
+     */
+    public void reducirStock(String codigo,int cantidad) {
+        // Implementar TODO
+        try {
+            ItemInventario item = buscarProducto(codigo);
+
+            if (item == null) {
+                throw new IllegalArgumentException(
+                        "Producto inexistente.");
+            }
+
+            item.reducirStock(cantidad);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Error");
+    }
+        
+    }
+
+    /**
+     * Repone stock.
+     * @param codigo Codigo del producto
+     * @param cantidad Cantidad de unidades de producto
+     */
+    public void reponerStock(String codigo,int cantidad) {
+        // Implementar TODO
+        try {
+            ItemInventario item = buscarProducto(codigo);
+
+            if (item == null) {
+                throw new IllegalArgumentException("Producto inexistente.");
+            }
+
+            item.reponerStock(cantidad);
+            }catch (Exception e) {
+                throw new IllegalArgumentException("Error");
+    }
+        
+    }
+
+    /**
+     * Devuelve los productos con stock crítico.
+     */
+    public ArrayList<ItemInventario> reporteReposicion() {
+
+        ArrayList<ItemInventario> lista = new ArrayList<>();
+
+        for (ItemInventario item : inventario) {
+
+            if (item.verificarStockCritico()) {
+                lista.add(item);
+            }
+
+        }
+
+        return lista;
+    }
+
+    /**
+     * Cantidad de productos distintos.
+     */
+    public int cantidadProductos() {
+
+        return inventario.size();
+    }
+
+    @Override
+    public String toString() {
+
+        return codigo + " - " + nombre;
+    }
+
+}
+
+/**
+ * Gestiona los depósitos de la empresa.
+ */
+public class GestionDepositos {
+
+    private ArrayList<Deposito> depositos;
+
+    /**
+     * Constructor.
+     */
+    public GestionDepositos() {
+
+        depositos = new ArrayList<Deposito>();
+    }
+
+    /**
+     * Agrega un depósito.
+     * @param deposito Indica deposito de origen
+     * @return true si fue agregado.
+     */
+    public boolean agregarDeposito(Deposito deposito) {
+        // Implementar TODO
+        if (deposito == null){
+            throw new IllegalArgumentException("Depósito nulo");
+        }
+
+        return depositos.add(deposito);
+    }
+
+    /**
+     * Busca un depósito por código.
+     * @param codigo Codigo de deposito
+     * @return depósito encontrado o null.
+     */ 
+    public Deposito buscarDeposito(String codigo) throws DepositoInexistenteException{
+        // Implementar TODO
+        if (codigo == null){
+            throw new IllegalArgumentException("Depósito nulo");
+        }
+        
+        for (Deposito deposito : depositos) {
+
+            if (deposito.getCodigo().equalsIgnoreCase(codigo)) {
+                return deposito;
+            }
+
+        }
+
+        return null;
+    }
+
+    /**
+     * Devuelve todos los depósitos de una región.
+     * 
+     * @param region Region a la que pertenece el deposito
+     * @return ArrayList de depositos
+     */
+    public ArrayList<Deposito> buscarPorRegion(Region region) {
+
+        if (region == null) {
+            throw new IllegalArgumentException("Región nula");
+        }
+        ArrayList<Deposito> lista = new ArrayList<Deposito>();
+
+        for (Deposito deposito : depositos) {
+
+            if (deposito.getRegion() == region) {
+                lista.add(deposito);
+            }
+
+        }
+
+        return lista;
+    }
+
+    /**
+     * Devuelve una vista no modificable.
+     */
+    public List<Deposito> getDepositos() {
+        return depositos;
+    }
+
+    /**
+     * Cantidad de depósitos registrados.
+     */
+    public int cantidadDepositos() {
+        return depositos.size();
+    }
+
+}
+
+
+/**
+ * Representa un envío de productos.
+ */
+public class Envio {
+
+    private String codigo;
+    private Producto producto;
+    private Deposito depositoOrigen;
+    private int cantidad;
+    private LocalDate fecha;
+    private EstadoEnvio estado;
+
+    /**
+     * Constructor.
+     * @param codigo Codigo del envio
+     * @param producto Produto a enviar
+     * @param depositoOrigen Deposito de donde se envia el producto
+     * @param cantidad Cantidad de unidades para enviar
+     * @param fecha Fecha del envio
+     */
+    public Envio(String codigo,
+                 Producto producto,
+                 Deposito depositoOrigen,
+                 int cantidad,
+                 LocalDate fecha) {
+        // Implementar TODO
+
+        if (codigo == null || codigo.isBlank())
+        {
+            throw new IllegalArgumentException("Código no válido");
+        }
+        if (producto == null)
+        {
+            throw new IllegalArgumentException("Producto nulo");
+        }
+        if (depositoOrigen == null)
+        {
+            throw new IllegalArgumentException("Depósito nulo");
+        }
+        if (fecha == null)
+        {
+            throw new IllegalArgumentException("Fecha nula");
+        }
+        
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("Cantidad inválida.");
+        }
+
+        this.codigo = codigo;
+        this.producto = producto;
+        this.depositoOrigen = depositoOrigen;
+        this.cantidad = cantidad;
+        this.fecha = fecha;
+
+        estado = EstadoEnvio.PENDIENTE;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public Producto getProducto() {
+        return producto;
+    }
+
+    public Deposito getDepositoOrigen() {
+        return depositoOrigen;
+    }
+
+    public int getCantidad() {
+        return cantidad;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public EstadoEnvio getEstado() {
+        return estado;
+    }
+
+    /**
+     * Procesa el envío.
+     */
+    public void enviar() {
+        // Implementar TODO
+
+        if (estado != EstadoEnvio.PENDIENTE) {
+
+            throw new IllegalStateException("El envío ya fue procesado.");
+        }
+
+        depositoOrigen.reducirStock(producto.getCodigo(),cantidad);
+        estado = EstadoEnvio.ENVIADO;
+    }
+
+    /**
+     * Cancela el envío.
+     */
+    public void cancelar() {
+        // Implementar TODO
+        if (estado == EstadoEnvio.CANCELADO) {
+            throw new IllegalStateException("El envío ya se encuentra cancelado.");
+        }
+
+        if (estado == EstadoEnvio.ENVIADO) {
+            depositoOrigen.reponerStock(producto.getCodigo(),cantidad);
+        }
+        estado = EstadoEnvio.CANCELADO;
+    }
+
+    @Override
+    public String toString() {
+
+        return codigo + " - " + estado;
+    }
+
+}
+
+/**
+ * Gestiona los envíos de la empresa.
+ */
+public class GestionEnvios {
+
+    private ArrayList<Envio> envios;
+
+    /**
+     * Constructor.
+     */
+    public GestionEnvios() {
+        // Implementar TODO
+        envios = new ArrayList<>();
+    }
+
+    /**
+     * Registra un envío.
+     *
+     * @return true si fue agregado.
+     */
+    public void registrarEnvio(Envio envio) throws EnvioDuplicadoException{
+        // Implementar TODO
+        if (envio==null){
+            throw new IllegalArgumentException("Envío nulo");
+        }
+
+        envios.add(envio);
+    }
+
+    /**
+     * Busca un envío.
+     * @param codigo Codigo del envio
+     * @return envío encontrado o null.
+     */
+    public Envio buscarEnvio(String codigo) {
+
+        if (codigo==null){
+            throw new IllegalArgumentException("Código nulo");
+        }
+        for (Envio envio : envios) {
+
+            if (envio.getCodigo().equalsIgnoreCase(codigo)) {
+                return envio;
+            }
+
+        }
+        return null;
+    }
+
+    /**
+     * Procesa un envío.
+     * @param codigo Codigo del envio
+     */
+    public void procesarEnvio(String codigo) {
+
+        Envio envio = buscarEnvio(codigo);
+
+        if (envio == null) {
+
+            throw new IllegalArgumentException("Envío inexistente.");
+        }
+
+        envio.enviar();
+    }
+
+    /**
+     * Cancela un envío.
+     * @param codigo Codigo del envio
+     */
+    public void cancelarEnvio(String codigo) {
+        // Implementar TODO
+        Envio envio = buscarEnvio(codigo);
+
+        if (envio == null) {
+
+            throw new IllegalArgumentException("Envío inexistente.");
+        }
+
+        envio.cancelar();
+    }
+
+    /**
+     * Devuelve todos los envíos pendientes.
+     */
+    public ArrayList<Envio> listarPendientes() {
+
+        ArrayList<Envio> lista = new ArrayList<Envio>();
+
+        for (Envio envio : envios) {
+
+            if (envio.getEstado() == EstadoEnvio.PENDIENTE) {
+
+                lista.add(envio);
+            }
+
+        }
+
+        return lista;
+    }
+
+    /**
+     * Devuelve todos los envíos enviados.
+     */
+    public ArrayList<Envio> listarEnviados() {
+
+        ArrayList<Envio> lista = new ArrayList<Envio>();
+
+        for (Envio envio : envios) {
+
+            if (envio.getEstado() == EstadoEnvio.ENVIADO) {
+
+                lista.add(envio);
+            }
+
+        }
+
+        return lista;
+    }
+
+    /**
+     * Devuelve todos los envíos cancelados.
+     */
+    public ArrayList<Envio> listarCancelados() {
+
+        ArrayList<Envio> lista = new ArrayList<Envio>();
+
+        for (Envio envio : envios) {
+
+            if (envio.getEstado() == EstadoEnvio.CANCELADO) {
+
+                lista.add(envio);
+            }
+
+        }
+
+        return lista;
+    }
+
+    public int cantidadEnvios() {
+        return envios.size();
+    }
+
+    public List<Envio> getEnvios() {
+        return envios;
+    }
+
+}
+

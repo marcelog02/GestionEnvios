@@ -1,0 +1,6 @@
+#BlueJ class context
+comment0.target=StockInsuficienteException
+comment0.text=\r\n\ El\ stock\ disponible\ no\ alcanza\ para\ realizar\ la\ operaci\u00F3n.\r\n
+comment1.params=codigo
+comment1.target=StockInsuficienteException(java.lang.String)
+numComments=2

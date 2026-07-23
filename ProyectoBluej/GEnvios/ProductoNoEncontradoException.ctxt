@@ -1,0 +1,6 @@
+#BlueJ class context
+comment0.target=ProductoNoEncontradoException
+comment0.text=\r\n\ Se\ produce\ cuando\ un\ producto\ no\ existe.\r\n
+comment1.params=codigo
+comment1.target=ProductoNoEncontradoException(java.lang.String)
+numComments=2

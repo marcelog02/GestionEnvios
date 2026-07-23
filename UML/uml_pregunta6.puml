@@ -1,0 +1,33 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+
+class Envio{
+}
+
+enum EstadoEnvio{
+PENDIENTE
+ENVIADO
+CANCELADO
+}
+
+class GestionEnvios #LightYellow{
+    -envios:ArrayList<Envio>
+
+    +registrarEnvio(...)
+    +procesarEnvio(...)
+    +cancelarEnvio(...)
+}
+
+class EnvioException
+class EnvioDuplicadoException
+
+EnvioException <|-- EnvioDuplicadoException
+
+GestionEnvios "1" *-- "*" Envio
+
+Envio --> EstadoEnvio
+GestionEnvios ..> EnvioDuplicadoException
+
+@enduml

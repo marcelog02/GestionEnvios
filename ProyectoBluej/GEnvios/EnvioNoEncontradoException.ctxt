@@ -1,0 +1,6 @@
+#BlueJ class context
+comment0.target=EnvioNoEncontradoException
+comment0.text=\r\n\ El\ env\u00EDo\ solicitado\ no\ existe.\r\n
+comment1.params=codigo
+comment1.target=EnvioNoEncontradoException(java.lang.String)
+numComments=2

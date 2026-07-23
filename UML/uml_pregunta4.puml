@@ -1,0 +1,27 @@
+
+@startuml
+
+skinparam classAttributeIconSize 0
+
+
+class Deposito{
+}
+
+class GestionDepositos #LightYellow{
+    -depositos:ArrayList<Deposito>
+
+    +agregarDeposito(...)
+    +buscarDeposito(...)
+    +buscarPorRegion(...)
+}
+
+class EnvioException
+class DepositoInexistenteException
+
+EnvioException <|-- DepositoInexistenteException
+
+GestionDepositos "1" *-- "*" Deposito
+
+GestionDepositos ..> DepositoInexistenteException
+
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+class ItemInventario{
+    
+}
+
+OperacionStock <|.. ItemInventario
+
+enum Region{
+REGION1
+REGION2
+REGION3
+REGION4
+}
+
+class Deposito{
+    -codigo:String
+    -nombre:String
+    -region:Region
+    -inventario:ArrayList<ItemInventario>
+
+    +agregarProducto(...)
+    +buscarProducto(...)
+    +reducirStock(...)
+    +reponerStock(...)
+    +mostrarProductos()
+}
+
+
+class EnvioException
+class ProductoNoEncontradoException
+
+EnvioException <|-- ProductoNoEncontradoException
+
+Deposito "1" *-- "*" ItemInventario
+Deposito --> Region
+Deposito ..> ProductoNoEncontradoException
+
+@enduml

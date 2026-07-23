@@ -1,0 +1,33 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+abstract class Producto{
+}
+
+class Deposito{
+}
+
+class Envio{
+    -codigo:String
+    -producto:Producto
+    -depositoOrigen:Deposito
+    -cantidad:int
+    -fecha:LocalDate
+    -estado:EstadoEnvio
+
+    +enviar()
+    +cancelar()
+}
+
+enum EstadoEnvio{
+PENDIENTE
+ENVIADO
+CANCELADO
+}
+
+Envio --> Producto
+Envio --> Deposito
+Envio --> EstadoEnvio
+
+@enduml

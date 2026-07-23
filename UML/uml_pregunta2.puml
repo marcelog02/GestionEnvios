@@ -1,0 +1,42 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+interface OperacionStock{
+    +reducirStock(cantidad:int)
+    +reponerStock(cantidad:int)
+    +verificarStockCritico():boolean
+}
+
+abstract class Producto{
+}
+
+class Informatica{
+
+}
+
+class LineaBlanca{
+
+}
+
+Producto <|-- Informatica
+Producto <|-- LineaBlanca
+
+class ItemInventario #LightYellow{
+    -producto:Producto
+    -stock:int
+    -stockMinimo:int
+
+    +ItemInventario(...)
+
+    +reducirStock(cantidad)
+    +reponerStock(cantidad)
+    +verificarStockCritico()
+    +getProducto()
+    +getStock()
+}
+
+OperacionStock <|.. ItemInventario
+ItemInventario --> Producto
+
+@enduml

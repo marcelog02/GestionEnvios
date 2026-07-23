@@ -1,0 +1,172 @@
+Pregunta 0
+
+Gestión de Envíos de Productos
+
+Se desea desarrollar un sistema de gestión de envíos de productos para una empresa.
+La organización cuenta con un Departamento de Logística, el cual se encarga de administrar los envíos que se deben realizar. 
+Para agilizar los procesos de entrega, Logística organiza sus depósitos distribuidos en cuatro regiones (REGION1,REGION2,REGION3,REGION4), a partir de los cuales realiza la distribución. 
+Cada depósito cuenta con un inventario de productos propio. 
+Los productos que trabaja la empresa pueden ser de distinto tipo. Por ejemplo productos de Informática y Línea Blanca. 
+El trabajo consiste en desarrollar un proyecto que permita gestionar:
+Productos con los que se trabaja. 
+Depósitos por región.
+Inventario de productos por depósito.
+Envíos de productos.  
+El diagrama de Clases se muestra en la siguiente figura: 
+ 
+{Pregunta0} 
+
+Se puede desacargar del siguiente link la versión incompleta del proyecto para trabajar en BlueJ.
+El proyecto contiene las clases del sistema, con implementaciones parciales.
+Algunas clases están incompletas y otras no implementadas. 
+La consigna completa y documentación para implementación se detalla en cada pregunta del examen.
+
+{Link proyecto}
+
+-----------------------------------------------------------------------------------------
+Pregunta 1
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta1} 
+
+Se desea implementar la clase Producto. 
+Completar:
+
+1. El constructor de Producto. 
+     Producto(String codigo, String descripcion, double precio)
+2. Métodos:
+     Método setCodigo(String codigo)
+     Método setDescripcion(String descripcion) 
+     Método setPrecio(double precio)
+
+Considerar la inicialización de los atributos mediante los métodos set.
+Realizar las validaciones correspondientes. 
+
+----------------------------------------------------------------------------------------
+Pregunta 2
+Se tiene el siguiente diagrama de clases:
+{Pregunta2} 
+
+Se desea implementar la clase ItemInventario. Esta clase representa el producto 
+con su existencia de stock que define el inventario.    
+Completar:
+
+1. El constructor de ItemInventario. 
+     ItemInventario(Producto producto,int stock,int stockMinimo) 
+2. Métodos:
+     reducirStock(int cantidad)
+     reponerStock(int cantidad)
+     verificarStockCritico() (Cuando la existencia en inventario se encuentra por debajo del mínimo)
+
+Realizar las validaciones correspondientes. 
+
+--------------------------------------------------------------------------------------------
+Pregunta 3
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta3} 
+
+Se desea implementar la clase Deposito. Esta clase representa cada depósito de la empresa 
+con su correspondiente inventario de productos. 
+Completar:
+
+1. El constructor de Deposito. 
+   Deposito(String codigo,String nombre,Region region)
+2. Métodos:
+     setCodigo(String codigo)
+     setNombre(String nombre)
+     agregarProducto(ItemInventario item)
+     buscarProducto(String codigo) throws ProductoNoEncontradoException
+     reducirStock(String codigo,int cantidad)
+     reponerStock(String codigo,int cantidad)
+
+Realizar las validaciones correspondientes. 
+
+---------------------------------------------------------------------------
+Pregunta4
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta3} 
+
+Se desea implementar la clase GestionDepositos. Esta permite gestionar los depósitos de la organización.
+
+Completar:
+
+1. El constructor de GestionDepositos. 
+    GestionDepositos()
+2. Métodos:
+    agregarDeposito(Deposito deposito) 
+    buscarDeposito(String codigo)
+    buscarPorRegion(Region region)
+
+
+Realizar las validaciones correspondientes.
+
+--------------------------------------------------------------------------------------------------
+Pregunta5
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta3} 
+
+Se desea implementar la clase Envio. Esta permite gestionar los envíos progrmados.
+
+Completar:
+
+1. El constructor de Envio. 
+    public Envio(String codigo,Producto producto,Deposito depositoOrigen,int cantidad,LocalDate fecha) 
+2. Métodos: 
+    enviar()
+    cancelar()
+
+Un envío puede tener los siguientes estados: 
+Todo envío nuevo comienza en estado PENDIENTE. 
+Un envío confirmado pasa de estado PENDIENTE a ENVIADO. (Debe reducir el stock del producto en el depósito)
+Un envío PENDIENTE puede ser CANCELADO. (Debe reponer el stock del producto en el depósito)    
+
+Impportante: 
+Un envío No puede ser enviado si ya está en estado ENVIADO.
+Un envío No puede ser cancelado si ya está en ese estado.
+
+Realizar las validaciones correspondientes.
+
+
+-----------------------------------------------------------------------------------------------
+Pregunta6
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta6} 
+
+Se desea implementar la clase GestionEnvios. Esta permite gestionar todos los envíos progrmados.
+
+Completar:
+
+1. El constructor de GestionEnvios. 
+    public GestionEnvios()
+2. Métodos:
+    registrarEnvio(Envio envio)
+    buscarEnvio(String codigo)
+    procesarEnvio(String codigo)
+    cancelarEnvio(String codigo)
+
+Realizar las validaciones correspondientes.
+
+------------------------------------------------------------------------------
+Pregunta 7
+
+Se tiene el siguiente diagrama de clases:
+{Pregunta7} 
+
+Se desea implementar la clase Informatica. Esta clase permite gestionar el tipo de producto Informatica.
+
+Completar:
+
+1. Los constructores de Infomratica. 
+     Informatica(String codigo, String descripcion, double precio, int mesesGarantia) 
+     Informatica(String codigo, String descripcion, double precio)
+     getMesesGarantia()
+
+Se debe tener en cuenta lo siguiente:
+Los meses de garantía pueden variar entre 12 y 36 meses.  
+Realizar las validaciones correspondientes.
+
+

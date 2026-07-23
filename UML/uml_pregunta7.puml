@@ -1,0 +1,32 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+abstract class Producto{
+    -codigo:String
+    -descripcion:String
+    -precio:double
+
+    +Producto(codigo,descripcion,precio)
+
+    +getCodigo():String
+    +getDescripcion():String
+    +getPrecio():double
+
+    +getTipo():String
+}
+
+class Informatica #LightYellow{
+    -mesesGarantia:int
+    +Informatica(codigo,descripcion,precio,mesesGarantia) 
+    +Informatica(codigo,descripcion,precio) 
+}
+
+class LineaBlanca{
+}
+
+Producto <|-- Informatica
+Producto <|-- LineaBlanca
+
+
+@enduml
